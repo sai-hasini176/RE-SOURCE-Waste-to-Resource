@@ -1,5 +1,4 @@
-import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { syncCategories } from './categories.js';
@@ -11,4 +10,6 @@ const app = createApp({ jwtSecret: JWT_SECRET, clientOrigin: CLIENT_ORIGIN, prod
 await mongoose.connect(MONGODB_URI);
 await Promise.all(Object.values(mongoose.models).map(m => m.init()));
 await syncCategories();
-app.listen(PORT, () => console.log(`API on http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`API running on port ${PORT}`);
+});
