@@ -30,6 +30,34 @@ export function createApp({ jwtSecret, clientOrigin, production = false, authLim
   const app = express();
   // Number of reverse proxies in front of the app. Wrong values let clients fake their IP or share one limit.
   app.set('trust proxy', trustProxy);
+
+  // Allow the Netlify frontend to communicate with Render
+  app.use((req, res, next) => {
+    const origin = req.get('origin');
+
+    if (origin === clientOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', clientOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader(
+        'Access-Control-Allow-Methods',
+        'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
+      );
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Vary', 'Origin');
+    }
+
+    if (req.method === 'OPTIONS') {
+      if (origin !== clientOrigin) {
+        return res.sendStatus(403);
+      }
+      return res.sendStatus(204);
+    }
+
+    next();
+  });
+
+  app.use(helmet(), cookieParser());
+
   app.use(helmet(), cookieParser());
   app.use(rateLimit({ windowMs: 15 * 60e3, limit: apiLimit, message: { error: 'Too many requests. Try again later.' } }));
   // Answers can hold personal data; public photos set their own header
@@ -41,7 +69,12 @@ export function createApp({ jwtSecret, clientOrigin, production = false, authLim
       return res.status(403).json({ error: 'Origin not allowed' });
     next();
   });
-  const cookie = { httpOnly: true, sameSite: 'strict', secure: production, path: '/' };
+  const cookie = {
+  httpOnly: true,
+  sameSite: production ? 'none' : 'strict',
+  secure: production,
+  path: '/'
+  };
   const startSession = (res, u) => res.cookie('session',
     jwt.sign({ sub: u.id, v: u.tokenVersion }, jwtSecret, { expiresIn: '8h' }), { ...cookie, maxAge: 8 * 3600e3 });
   const limiter = rateLimit({ windowMs: 15 * 60e3, limit: authLimit, message: { error: 'Too many attempts. Try again later.' } });

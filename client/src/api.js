@@ -5,12 +5,13 @@ export async function api(path, body, method = body ? 'POST' : 'GET') {
   const file = body instanceof Blob;
 
   const r = await fetch(`${API_BASE}/api${path}`, {
-    method,
-    headers: body && {
-      'content-type': file ? body.type : 'application/json'
-    },
-    body: body && (file ? body : JSON.stringify(body))
-  });
+  method,
+  credentials: 'include',
+  headers: body && {
+    'content-type': file ? body.type : 'application/json'
+  },
+  body: body && (file ? body : JSON.stringify(body))
+});
 
   const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
 
