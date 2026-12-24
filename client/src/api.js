@@ -1,10 +1,25 @@
+
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
 export async function api(path, body, method = body ? 'POST' : 'GET') {
   const file = body instanceof Blob;
-  const r = await fetch('/api' + path, { method, headers: body && { 'content-type': file ? body.type : 'application/json' }, body: body && (file ? body : JSON.stringify(body)) });
+
+  const r = await fetch(`${API_BASE}/api${path}`, {
+    method,
+    headers: body && {
+      'content-type': file ? body.type : 'application/json'
+    },
+    body: body && (file ? body : JSON.stringify(body))
+  });
+
   const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
+
   if (!r.ok) throw new Error(data.error || 'Cannot reach the server');
+
   return data;
 }
+
+
 export const SELLER_ROLES = ['supplier', 'industrial'];
 export const CONDITIONS = { clean: 'Clean', sorted: 'Sorted', mixed: 'Mixed', needs_processing: 'Needs processing' };
 export const STATUSES = { available: 'Available', reserved: 'Reserved', sold: 'Sold' };
