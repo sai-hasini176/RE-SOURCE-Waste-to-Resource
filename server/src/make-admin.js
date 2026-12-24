@@ -1,0 +1,10 @@
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+import mongoose from 'mongoose';
+import User from './User.js';
+import { audit } from './audit.js';
+await mongoose.connect(process.env.MONGODB_URI);
+const user = await User.findOneAndUpdate({ email: process.argv[2]?.toLowerCase() ?? '' }, { role: 'admin' });
+if (user) await audit('user.made_admin', user._id);
+console.log(user ? 'User is now an admin' : 'No user with that email');
+await mongoose.disconnect();
