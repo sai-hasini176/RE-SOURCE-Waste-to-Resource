@@ -1,0 +1,5 @@
+# Order matters: the first matching rule wins.
+# The API is on Render. Never answer an /api request with the web page.
+/api/*  /404.html    404
+# Every other path is a React Router page.
+/*      /index.html  200

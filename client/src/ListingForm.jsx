@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Suggestion from './Suggestion.jsx';
-import { api, shrinkPhoto, CONDITIONS, STATUSES, SUPPLY, UNITS, SELLER_ROLES } from './api.js';
+import { imageUrl, api, shrinkPhoto, CONDITIONS, STATUSES, SUPPLY, UNITS, SELLER_ROLES } from './api.js';
 import { Alert, Empty, Loading } from './ui.jsx';
 
 const MAX_PHOTOS = 5;
@@ -77,7 +77,7 @@ export default function ListingForm({ categories, user }) {
       <label className="check"><input type="checkbox" name="pickup" defaultChecked={old.pickup ?? true} />Buyer picks up</label>
       <label className="check"><input type="checkbox" name="delivery" defaultChecked={old.delivery} />I can deliver</label></fieldset>
     {old.images?.length > 0 && <div className="grid grid-cols-3 gap-3">{old.images.map((image, i) =>
-      <div key={image}><img src={`/api/images/${image}`} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
+      <div key={image}><img src={imageUrl(image)} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
         <button type="button" className="mt-1 text-sm font-semibold text-danger underline" onClick={() => removePhoto(image)}>Remove photo {i + 1}</button></div>)}</div>}
     <label className="label">Add photos (up to {MAX_PHOTOS})<input className="field" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple /></label>
     </div>

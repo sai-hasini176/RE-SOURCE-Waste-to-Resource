@@ -125,6 +125,8 @@ export function listingRoutes({ requireAuth, optionalAuth, requireRole, writeLim
     const image = (isId(req.params.id) && await ListingImage.findById(req.params.id)) || fail(404, 'Photo not found');
     const l = await Listing.findById(image.listing);
     if (!l || !canSee(l, req.user)) fail(404, 'Photo not found');
+    // helmet's default (same-origin) makes browsers block photos shown by the website on another domain
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
     res.type(image.type).set('Cache-Control', l.hiddenReason || l.ownerSuspended ? 'no-store' : 'public, max-age=300').send(image.data);
   });
 

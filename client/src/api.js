@@ -1,6 +1,9 @@
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
+// Photos come from the API server, which is not the website's own address in production
+export const imageUrl = id => `${API_BASE}/api/images/${id}`;
+
 export async function api(path, body, method = body ? 'POST' : 'GET') {
   const file = body instanceof Blob;
 

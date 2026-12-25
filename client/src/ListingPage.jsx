@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import EnquiryForm from './EnquiryForm.jsx';
 import ReportForm from './ReportForm.jsx';
 import { Alert, Loading, Mark } from './ui.jsx';
-import { api, price, CONDITIONS, STATUSES, SUPPLY } from './api.js';
+import { imageUrl, api, price, CONDITIONS, STATUSES, SUPPLY } from './api.js';
 
 export default function ListingPage({ categories, user }) {
   const { id } = useParams(), go = useNavigate(), note = useLocation().state?.note;
@@ -27,7 +27,7 @@ export default function ListingPage({ categories, user }) {
     <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
       <div className="min-w-0 space-y-6">
         {l.images.length > 0 ? <div className="grid gap-3 sm:grid-cols-2">{l.images.map((image, i) =>
-          <img key={image} src={`/api/images/${image}`} alt={`${l.title}, photo ${i + 1}`} className={`max-h-[28rem] w-full rounded-2xl border border-line object-cover ${i === 0 ? 'sm:col-span-2' : ''}`} />)}</div>
+          <img key={image} src={imageUrl(image)} alt={`${l.title}, photo ${i + 1}`} className={`max-h-[28rem] w-full rounded-2xl border border-line object-cover ${i === 0 ? 'sm:col-span-2' : ''}`} />)}</div>
           : <div className="grid aspect-2/1 place-items-center rounded-2xl bg-mist text-muted"><span className="text-center"><Mark className="mx-auto size-10 text-sage" />No photo</span></div>}
         <section className="card">
           <h2>About this material</h2>

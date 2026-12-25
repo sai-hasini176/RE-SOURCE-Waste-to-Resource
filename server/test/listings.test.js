@@ -50,6 +50,11 @@ test('listings: ownership, hazards, photos and search', async () => {
   assert.equal(uploads.filter(u => u.status === 201).length, 5);
   const imageId = uploads.find(u => u.status === 201).json.id;
   assert.equal((await call('GET', `/images/${imageId}`)).type, 'image/png');
+  // The website is on another domain, so only photos may opt out of the same-origin resource policy
+  const photo = await fetch(`${base}/images/${imageId}`);
+  assert.equal(photo.headers.get('cross-origin-resource-policy'), 'cross-origin');
+  assert.equal((await fetch(`${base}/listings`)).headers.get('cross-origin-resource-policy'), 'same-origin');
+  await photo.arrayBuffer();
 
   const found = await call('GET', '/listings?q=coconut&category=agricultural&maxPrice=2000&city=coimbatore');
   assert.equal(found.json.total, 1);
