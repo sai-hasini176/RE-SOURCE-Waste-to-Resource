@@ -1,7 +1,7 @@
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
-!.env.example
+!.gitignore
 
 # Dependencies
 node_modules/
